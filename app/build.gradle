@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.sysinfo.toolbox'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.sysinfo.toolbox"
+        minSdk 27
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    signingConfigs {
+        release {
+            // 固定签名，方便以后覆盖安装升级；可自行替换成你自己的 keystore
+            storeFile rootProject.file('keystore/sysinfo.jks')
+            storePassword 'sysinfo2024'
+            keyAlias 'sysinfo'
+            keyPassword 'sysinfo2024'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    // 只参与编译，运行时由 LSPosed 提供
+    compileOnly 'de.robv.android.xposed:api:82'
+}

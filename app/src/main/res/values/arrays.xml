@@ -1,0 +1,10 @@
+<resources>
+    <!--
+      推荐作用域。把 com.example.target 改成你要伪装的游戏包名后重新编译，
+      或者在 LSPosed 管理器里手动勾选目标应用（推荐，无需改代码）。
+      留空也可以，LSPosed 不会自动勾选任何应用。
+    -->
+    <string-array name="xposed_scope">
+        <item>com.example.target</item>
+    </string-array>
+</resources>

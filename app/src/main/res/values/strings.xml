@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">系统信息</string>
+    <string name="module_desc">仅对 LSPosed 作用域内的应用伪装机型（真我 GT5 Pro / RMX3888），不修改系统全局属性。</string>
+</resources>
