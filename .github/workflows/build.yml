@@ -18,13 +18,28 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # GitHub 的 ubuntu runner 自带 Android SDK，这里再兜底安装一次；
+      # 即使这个 action 失败，后面也会用预装的 SDK 继续。
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        continue-on-error: true
 
-      - name: Install SDK platform and build-tools
+      - name: Check Android SDK
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "SDK=$SDK"
+          ls "$SDK/platforms" || true
+          ls "$SDK/build-tools" || true
+          echo "SDK=$SDK" >> "$GITHUB_ENV"
+
+      - name: Install SDK 34 if missing
+        run: |
+          if [ ! -d "$SDK/platforms/android-34" ]; then
+            SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+            yes | "$SM" --licenses > /dev/null 2>&1 || true
+            "$SM" --install "platforms;android-34" "build-tools;34.0.0"
+          fi
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4

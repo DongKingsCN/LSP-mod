@@ -44,6 +44,13 @@ SysInfoSpoof/
 
 ## 2. 编译（本机没有 Android SDK 也能出 APK）
 
+> **v2 修复（2026-12-05）**：第一次 CI 在 14 秒失败，最可能是两个原因：
+> ① 构建时要去 `api.xposed.info` 下载 Xposed API，该站点在境外且经常抽风；
+> ② `setup-android` + `sdkmanager` 这条链路失败。
+> v2 已把 Xposed API 编译桩内置到 `app/libs/xposed-api-82-stubs.jar`（只参与编译、不打进 APK），
+> 并改成优先使用 GitHub runner 预装的 Android SDK，不再依赖外部 Xposed 仓库。
+> **只需要替换 3 个文件即可**：`.github/workflows/build.yml`、`app/build.gradle`、新增 `app/libs/xposed-api-82-stubs.jar`。
+
 这台电脑没有 Android SDK、C 盘空间也紧张，所以不要在本地装 Android Studio。
 用 GitHub 的免费构建机，浏览器上传代码后自动产出 APK：
 
@@ -204,6 +211,11 @@ adb install -r app-release.apk
 1) 作用域没勾或没保存；2) 没有 force-stop 目标应用；3) 应用把机型写进了自己的缓存/配置文件，
 清一下应用数据；4) 应用在 `:xxx` 子进程里读，作用域是按包生效的，正常也会覆盖；
 5) 看 LSPosed 日志有没有 `[SysInfo]` 报错。
+
+**Q：GitHub Actions 几十秒就失败了，怎么看原因？**
+进入失败的运行 → 点左侧 **build** → 展开红色的那一步，把最后 20 行报错发出来。
+常见原因：`api.xposed.info` 拉不到（v2 已修）、SDK 34 没装（v2 会自动装）、
+仓库根目录缺少 `settings.gradle` / `app/`（确认上传时选的是文件夹里面的内容）。
 
 **Q：改完游戏打不开 / 闪退？**
 先把作用域取消勾选，force-stop 后再试。若恢复，说明是某个钩子和应用冲突，
